@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | आण्वी फैशन श्रृंगार और जनरल स्टोर</title>
+<link rel="icon" type="image/png" href="shop_logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #8e0038;
+    --primary-dark: #5c0022;
+    --gold: #d4a017;
+    --bg: #fdf7f9;
+    --card: #ffffff;
+    --text: #2d2d2d;
+    --muted: #6c757d;
+    --danger: #c62828;
+    --success: #2e7d32;
+    --border: #f0d8e0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Hind', sans-serif; }
+  body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  #login-screen { max-width: 360px; margin: 70px auto; background: var(--card); padding: 28px 22px; border-radius: 16px; box-shadow: 0 8px 24px rgba(142,0,56,0.15); border-top: 4px solid var(--primary); text-align: center; width: 90%; }
+  .login-logo { width: 72px; height: 72px; object-fit: contain; border-radius: 50%; background: #fff; padding: 4px; border: 2px solid var(--primary); margin: 0 auto 10px; display: block; }
+  #login-screen h2 { color: var(--primary-dark); font-size: 20px; margin-bottom: 6px; }
+  #login-screen p { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+  #login-screen input { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 12px; font-size: 14px; background: #fafafa; }
+  #login-screen button { width: 100%; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border: none; padding: 13px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  #login-error { color: var(--danger); font-size: 13px; margin-top: 10px; font-weight: 600; }
+
+  .mobile-top { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .menu-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 20px; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .admin-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 50%; background: #fff; padding: 2px; border: 1.5px solid var(--gold); flex-shrink: 0; }
+  .mobile-title { font-size: 15px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; }
+  .overlay.open { display: block; }
+  .drawer { position: fixed; top: 0; left: -60%; width: 60%; max-width: 280px; height: 100vh; background: #fff; z-index: 200; box-shadow: 4px 0 20px rgba(0,0,0,0.25); transition: left 0.3s ease; display: flex; flex-direction: column; }
+  .drawer.open { left: 0; }
+  .drawer-header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 18px 16px; border-bottom: 2px solid var(--gold); display: flex; align-items: center; gap: 10px; }
+  .drawer-header h2 { font-size: 15px; margin-bottom: 3px; color: #ffd54f; }
+  .drawer-header p { font-size: 11px; opacity: 0.9; }
+  .drawer-menu { list-style: none; padding: 10px 0; flex: 1; overflow-y: auto; }
+  .drawer-menu li { padding: 14px 20px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; border-left: 4px solid transparent; display: flex; align-items: center; gap: 10px; }
+  .drawer-menu li.active { background: #fdf2f6; color: var(--primary); border-left-color: var(--primary); }
+  .drawer-footer { padding: 16px; border-top: 1px solid var(--border); }
+  .drawer-footer button { width: 100%; background: var(--danger); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  .main-content { padding: 16px; max-width: 1000px; margin: 0 auto; padding-bottom: 40px; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid var(--border); margin-bottom: 20px; }
+  .card h2 { font-size: 16px; color: var(--primary-dark); margin-bottom: 14px; border-bottom: 2px solid #f9e8ee; padding-bottom: 8px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 5px; color: #444; }
+  input, select, textarea { width: 100%; padding: 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fafafa; max-width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+  textarea { resize: vertical; }
+
+  .file-row { margin-bottom: 8px; }
+  .file-row input[type="file"] { padding: 8px; font-size: 13px; }
+  .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .preview-grid img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; background: #fdf2f6; }
+
+  .btn-primary { width: 100%; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 16px; cursor: pointer; }
+  .btn-primary:disabled { background: #bbb; cursor: not-allowed; }
+  .btn-cancel { width: 100%; background: #757575; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 13px; margin-top: 8px; cursor: pointer; display: none; }
+  #status { margin-top: 14px; text-align: center; font-size: 13px; font-weight: 600; min-height: 20px; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 650px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid #f0e0e6; text-align: left; vertical-align: middle; }
+  th { background: #fdf2f6; color: var(--primary-dark); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+  td img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #e0c8d2; }
+  .no-img { width: 45px; height: 45px; background: #fdf2f6; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); border-radius: 6px; border: 1px solid #e0c8d2; }
+  .action-btns { display: flex; gap: 6px; }
+  .btn-edit, .btn-delete { border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn-edit { background: #1976d2; color: #fff; }
+  .btn-delete { background: var(--danger); color: #fff; }
+  .badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 700; display: inline-block; }
+  .badge-yes { background: #ffebee; color: var(--danger); }
+  .badge-no { background: #e8f5e9; color: var(--success); }
+  .empty-row { text-align: center; padding: 30px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <img src="shop_logo.png" class="login-logo" alt="Shop Logo">
+  <h2>🔐 Admin Login</h2>
+  <p>आण्वी फैशन श्रृंगार और जनरल स्टोर</p>
+  <input type="password" id="login-pass" placeholder="Password daalein">
+  <button onclick="checkLogin()">Login Karein</button>
+  <div id="login-error"></div>
+</div>
+
+<div id="dashboard" style="display:none;">
+  <div class="mobile-top">
+    <button class="menu-btn" onclick="openDrawer()">☰</button>
+    <img src="shop_logo.png" class="admin-logo" alt="Logo">
+    <div class="mobile-title">Admin Dashboard</div>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <img src="shop_logo.png" class="admin-logo" alt="Logo">
+      <div>
+        <h2>Admin Menu</h2>
+        <p>आण्वी फैशन श्रृंगार</p>
+      </div>
+    </div>
+    <ul class="drawer-menu">
+      <li id="menu-add" class="active" onclick="showSection('form'); closeDrawer();">➕ Naya Product Add</li>
+      <li id="menu-list" onclick="showSection('list'); closeDrawer();">📦 Product List</li>
+      <li onclick="window.open('index.html', '_blank')">🌐 Customer Website</li>
+    </ul>
+    <div class="drawer-footer">
+      <button onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="card" id="section-form">
+      <h2 id="form-title">➕ Naya Product Add Karein</h2>
+      <input type="hidden" id="edit-row" value="">
+
+      <label>Product Name *</label>
+      <input type="text" id="name" placeholder="Jaise: Himalaya Face Wash">
+
+      <label>Main Category *</label>
+      <select id="category" onchange="updateSubcategories()">
+        <option value="Cosmetics">कॉस्मेटिक्स एवं मेकअप (Cosmetics)</option>
+        <option value="Bangles">चूड़ी और लहठी (Bangles)</option>
+        <option value="Shringar">महिलाओं की श्रृंगार सामग्री (Shringar)</option>
+        <option value="Stationery">स्टेशनरी (Stationery)</option>
+        <option value="Cake & Birthday">केक एवं बर्थडे आइटम (Cake & Birthday)</option>
+        <option value="Gift Items">गिफ्ट आइटम (Gift Items)</option>
+        <option value="Hair Accessories">हेयर एक्सेसरीज (Hair Accessories)</option>
+        <option value="Toys">खिलौने (Toys)</option>
+        <option value="Fashion Accessories">फैशन एक्सेसरीज (Fashion Accessories)</option>
+        <option value="Wedding & Festival">शादी एवं त्योहार सामग्री (Wedding & Festival)</option>
+      </select>
+
+      <label>Sub-Category *</label>
+      <select id="subcategory" onchange="toggleCustomSub()"></select>
+      <input type="text" id="custom-subcategory" placeholder="Naya sub-category likhein..." style="display:none; margin-top:8px;">
+
+      <label>Price (₹) *</label>
+      <input type="number" id="price" placeholder="120" min="1">
+
+      <label>Description (optional)</label>
+      <textarea id="desc" rows="2" placeholder="Chhota description likhein..."></textarea>
+
+      <label>Naya Maal hai? (NEW Badge)</label>
+      <select id="is_new">
+        <option value="yes">Haan (NEW dikhega)</option>
+        <option value="no">Nahi (Normal)</option>
+      </select>
+
+      <label>Product Photos (1 se 3 photos) *</label>
+      <div class="file-row"><input type="file" id="photo1" accept="image/*" onchange="previewPhoto(1)"></div>
+      <div class="file-row"><input type="file" id="photo2" accept="image/*" onchange="previewPhoto(2)"></div>
+      <div class="file-row"><input type="file" id="photo3" accept="image/*" onchange="previewPhoto(3)"></div>
+      <div class="preview-grid" id="preview-grid"></div>
+
+      <button class="btn-primary" id="submitBtn" onclick="submitProduct()">Upload Karein 🚀</button>
+      <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel Edit</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="card" id="section-list" style="display:none;">
+      <h2>📦 Saare Products (Manage)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Photo</th><th>Name</th><th>Category</th><th>Sub-Category</th><th>Price</th><th>New</th><th>Action</th></tr>
+          </thead>
+          <tbody id="product-table-body">
+            <tr><td colspan="7" class="empty-row">Loading products...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxMzQjxxHvA__3VwwFqhotVvcQ2iRPylAqW7xiwc-Wv4D0K8ha_aQY0Qo0WP1FV-1YZ/exec';
+const ADMIN_KEY = 'shop1234';
+const CLOUD_NAME = 's9loquxd';
+const UPLOAD_PRESET = 'cosmetic_unsigned';
+
+const subCatMap = {
+  'Cosmetics': ['Facewash', 'Cream', 'Lipstick', 'Powder', 'Kajal', 'Foundation', 'Eyeliner', 'Perfume', 'Other'],
+  'Bangles': ['Chooda', 'Daily Bangles', 'Bridal Bangles', 'Other'],
+  'Shringar': ['Earrings', 'Necklace Set', 'Maang Tikka', 'Bridal Set', 'Nose Pin', 'Other'],
+  'Stationery': ['Notebook', 'Pen', 'Pencil', 'Eraser', 'Geometry Box', 'Other'],
+  'Cake & Birthday': ['Cake', 'Decoration', 'Candles', 'Party Items', 'Other'],
+  'Gift Items': ['Gift Box', 'Hamper', 'Greeting Card', 'Other'],
+  'Hair Accessories': ['Clutcher', 'Hair Oil', 'Straightener', 'Hair Band', 'Other'],
+  'Toys': ['Teddy Bear', 'Remote Car', 'Doll', 'Puzzle', 'Other'],
+  'Fashion Accessories': ['Handbag', 'Sunglasses', 'Watch', 'Jewellery Box', 'Other'],
+  'Wedding & Festival': ['Return Gift', 'Wedding Decor', 'Festival Items', 'Other']
+};
+
+let allProducts = [];
+
+function updateSubcategories(selectedVal = null) {
+  const mainCat = document.getElementById('category').value;
+  const subSelect = document.getElementById('subcategory');
+  const list = subCatMap[mainCat] || ['Other'];
+  subSelect.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (selectedVal && list.includes(selectedVal)) subSelect.value = selectedVal;
+  else if (selectedVal && !list.includes(selectedVal)) {
+    subSelect.innerHTML += `<option value="${selectedVal}">${selectedVal}</option>`;
+    subSelect.value = selectedVal;
+  }
+  toggleCustomSub();
+}
+
+function toggleCustomSub() {
+  const sub = document.getElementById('subcategory').value;
+  const custom = document.getElementById('custom-subcategory');
+  if (sub === 'Other') { custom.style.display = 'block'; custom.required = true; }
+  else { custom.style.display = 'none'; custom.required = false; custom.value = ''; }
+}
+
+function checkLogin() {
+  const pass = document.getElementById('login-pass').value.trim();
+  if (pass === ADMIN_KEY) {
+    sessionStorage.setItem('admin_logged_in', 'yes');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    updateSubcategories();
+    loadProducts();
+  } else {
+    document.getElementById('login-error').textContent = '❌ Galat password!';
+  }
+}
+
+function logout() { sessionStorage.removeItem('admin_logged_in'); location.reload(); }
+
+if (sessionStorage.getItem('admin_logged_in') === 'yes') {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  updateSubcategories();
+  loadProducts();
+}
+
+function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function showSection(sec) {
+  document.getElementById('section-form').style.display = sec === 'form' ? 'block' : 'none';
+  document.getElementById('section-list').style.display = sec === 'list' ? 'block' : 'none';
+  document.getElementById('menu-add').classList.toggle('active', sec === 'form');
+  document.getElementById('menu-list').classList.toggle('active', sec === 'list');
+}
+
+async function loadProducts() {
+  const tbody = document.getElementById('product-table-body');
+  try {
+    const res = await fetch(WEB_APP_URL);
+    allProducts = await res.json();
+    renderTable();
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row" style="color:red;">Load fail!</td></tr>';
+  }
+}
+
+function renderTable() {
+  const tbody = document.getElementById('product-table-body');
+  if (!allProducts.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">Koi product nahi hai.</td></tr>'; return;
+  }
+  tbody.innerHTML = allProducts.map(p => `
+    <tr>
+      <td>${p.image ? `<img src="${p.image}" alt="">` : '<div class="no-img">No Img</div>'}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.category}</td>
+      <td>${p.subcategory || '-'}</td>
+      <td>₹${p.price}</td>
+      <td><span class="badge ${p.is_new === 'yes' ? 'badge-yes' : 'badge-no'}">${p.is_new === 'yes' ? 'YES' : 'NO'}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="editProduct('${p._row}')">Edit</button>
+        <button class="btn-delete" onclick="deleteProduct('${p._row}')">Delete</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function previewPhoto(num) {
+  const file = document.getElementById('photo' + num).files[0];
+  if (!file) return;
+  const existing = document.getElementById('preview-' + num);
+  if (existing) existing.remove();
+  const img = document.createElement('img');
+  img.id = 'preview-' + num;
+  img.src = URL.createObjectURL(file);
+  document.getElementById('preview-grid').appendChild(img);
+}
+
+function editProduct(rowNum) {
+  const p = allProducts.find(x => String(x._row) === String(rowNum));
+  if (!p) return;
+  showSection('form');
+  document.getElementById('edit-row').value = p._row;
+  document.getElementById('name').value = p.name;
+  document.getElementById('category').value = p.category;
+  updateSubcategories(p.subcategory);
+  document.getElementById('price').value = p.price;
+  document.getElementById('desc').value = p.desc || '';
+  document.getElementById('is_new').value = p.is_new || 'no';
+  document.getElementById('form-title').textContent = '✏️ Product Edit Karein';
+  document.getElementById('submitBtn').textContent = 'Update Karein ✅';
+  document.getElementById('cancelBtn').style.display = 'block';
+
+  const grid = document.getElementById('preview-grid');
+  grid.innerHTML = '';
+  ['image1', 'image2', 'image3'].forEach((col, idx) => {
+    if (p[col]) {
+      const img = document.createElement('img');
+      img.id = 'preview-' + (idx + 1);
+      img.src = p[col];
+      grid.appendChild(img);
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+  document.getElementById('edit-row').value = '';
+  document.getElementById('name').value = '';
+  document.getElementById('category').value = 'Cosmetics';
+  updateSubcategories();
+  document.getElementById('price').value = '';
+  document.getElementById('desc').value = '';
+  document.getElementById('is_new').value = 'yes';
+  ['photo1','photo2','photo3'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('preview-grid').innerHTML = '';
+  document.getElementById('form-title').textContent = '➕ Naya Product Add Karein';
+  document.getElementById('submitBtn').textContent = 'Upload Karein 🚀';
+  document.getElementById('cancelBtn').style.display = 'none';
+  document.getElementById('status').textContent = '';
+}
+
+function compressImage(file, maxWidth = 1200, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+      img.onload = () => {
+        let { width, height } = img;
+        if (width <= maxWidth && height <= maxWidth && file.size < 300 * 1024) { resolve(file); return; }
+        if (width > height && width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+        else if (height > maxWidth) { width = Math.round((width * maxWidth) / height); height = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob((blob) => {
+          if (!blob) { reject(new Error('Compression fail')); return; }
+          const newFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + (outputType === 'image/jpeg' ? ".jpg" : ".png"), { type: outputType, lastModified: Date.now() });
+          resolve(newFile);
+        }, outputType, outputType === 'image/png' ? undefined : quality);
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+    };
+    reader.onerror = () => reject(new Error('File read error'));
+  });
+}
+
+async function uploadToCloudinary(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', UPLOAD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
+  const data = await res.json();
+  if (!data.secure_url) throw new Error(data.error?.message || 'Cloudinary upload fail');
+  return data.secure_url;
+}
+
+async function submitProduct() {
+  const rowNum = document.getElementById('edit-row').value;
+  const isEdit = !!rowNum;
+  const name = document.getElementById('name').value.trim();
+  const category = document.getElementById('category').value;
+  let subcategory = document.getElementById('subcategory').value;
+  if (subcategory === 'Other') subcategory = document.getElementById('custom-subcategory').value.trim();
+  const price = document.getElementById('price').value.trim();
+  const desc = document.getElementById('desc').value.trim();
+  const is_new = document.getElementById('is_new').value;
+
+  if (!name || !price || !subcategory) { alert('Naam, Sub-Category aur Price zaroori hai!'); return; }
+  if (Number(price) <= 0) { alert('Price sahi likhein!'); return; }
+
+  const files = [1,2,3].map(n => document.getElementById('photo' + n).files[0]).filter(Boolean);
+  if (!isEdit && !files.length) { alert('Kam se kam 1 photo select karein!'); return; }
+
+  const status = document.getElementById('status');
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  status.style.color = 'var(--primary)';
+  status.textContent = '⏳ Processing...';
+
+  try {
+    let uploadedUrls = [];
+    for (const file of files) {
+      status.textContent = `⏳ Photo upload ho rahi hai (${uploadedUrls.length + 1}/${files.length})...`;
+      const compressedFile = await compressImage(file, 1200, 0.85);
+      const url = await uploadToCloudinary(compressedFile
