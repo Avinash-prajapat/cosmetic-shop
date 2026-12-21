@@ -411,4 +411,67 @@ async function submitProduct() {
     for (const file of files) {
       status.textContent = `⏳ Photo upload ho rahi hai (${uploadedUrls.length + 1}/${files.length})...`;
       const compressedFile = await compressImage(file, 1200, 0.85);
-      const url = await uploadToCloudinary(compressedFile
+      const url = await uploadToCloudinary(compressedFile);
+      uploadedUrls.push(url);
+    }
+
+    status.textContent = '⏳ Saving product data...';
+    const payload = {
+      action: isEdit ? 'update' : 'create',
+      _row: rowNum,
+      adminKey: ADMIN_KEY,
+      name, category, subcategory, price, desc, is_new,
+      image1: uploadedUrls[0] || '',
+      image2: uploadedUrls[1] || '',
+      image3: uploadedUrls[2] || ''
+    };
+
+    const res = await fetch(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+
+    if (data.status === 'success') {
+      status.style.color = 'var(--success)';
+      status.textContent = isEdit ? '✅ Update ho gaya!' : '✅ Upload ho gaya!';
+      resetForm();
+      loadProducts();
+      setTimeout(() => showSection('list'), 800);
+    } else {
+      status.style.color = 'var(--danger)';
+      status.textContent = '❌ Error: ' + data.message;
+    }
+  } catch (err) {
+    status.style.color = 'var(--danger)';
+    status.textContent = '❌ Fail: ' + err.message;
+  }
+  btn.disabled = false;
+}
+
+function deleteProduct(rowNum) {
+  if (!confirm('Kya aap sach mein is product ko delete karna chahte hain?')) return;
+  const status = document.getElementById('status');
+  status.style.color = 'var(--danger)';
+  status.textContent = '⏳ Delete ho raha hai...';
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'delete', _row: rowNum, adminKey: ADMIN_KEY })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'success') {
+      status.style.color = 'var(--success)';
+      status.textContent = '✅ Product delete ho gaya!';
+      loadProducts();
+    } else {
+      status.style.color = 'var(--danger)';
+      status.textContent = '❌ Delete error: ' + data.message;
+    }
+  })
+  .catch(err => {
+    status.style.color = 'var(--danger)';
+    status.textContent = '❌ Delete fail: ' + err.message;
+  });
+}
+</script>
+</body>
+</html>
