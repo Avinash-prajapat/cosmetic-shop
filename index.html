@@ -92,10 +92,16 @@
   .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .section-title { font-size: 15.5px; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
 
-  .sub-chips-wrap { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+  /* Sub-category & Price Filter Chips */
+  .sub-chips-wrap { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
   .sub-chips-wrap::-webkit-scrollbar { display: none; }
   .sub-chip { padding: 7px 15px; border: 1.5px solid #e0a8b8; border-radius: 25px; background: #fff; color: var(--primary); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
   .sub-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .price-filter-wrap { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 12px; scrollbar-width: none; }
+  .price-filter-wrap::-webkit-scrollbar { display: none; }
+  .price-chip { padding: 6px 14px; border: 1.5px solid #d4a017; border-radius: 20px; background: #fff8e1; color: #5c0022; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+  .price-chip.active { background: var(--gold); color: #fff; border-color: var(--gold); }
 
   .back-btn { background: #fff; border: 1.5px solid var(--primary); color: var(--primary); padding: 8px 14px; border-radius: 25px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; transition: 0.2s; }
   .back-btn:hover { background: var(--primary); color: #fff; }
@@ -135,6 +141,7 @@
   .modal-body .price { font-size: 23px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
   .available-box { background: var(--success-bg); color: var(--success); padding: 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-align: center; margin-bottom: 12px; border: 1px dashed #81c784; }
   .wa-btn { display: block; width: 100%; background: #25d366; color: #fff; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; border: none; cursor: pointer; }
+  .share-btn { display: block; width: 100%; background: #3b5998; color: #fff; text-align: center; padding: 11px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 13.5px; margin-top: 8px; }
   .call-btn { display: block; width: 100%; background: var(--primary); color: #fff; text-align: center; padding: 11px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 13.5px; margin-top: 8px; }
 
   .footer { background: var(--primary-dark); color: #f8bbd0; padding: 22px 16px; text-align: center; margin-top: 20px; border-top: 3px solid var(--gold); }
@@ -220,6 +227,12 @@
     <button class="back-btn" onclick="goHome()">← <span id="back-text">वापस कैटेगरी पर</span></button>
     <div class="section-header"><div class="section-title" id="view-title">प्रोडक्ट्स</div></div>
     <div class="sub-chips-wrap" id="sub-chips"></div>
+    <div class="price-filter-wrap" id="price-filters">
+      <button class="price-chip active" onclick="filterPrice('all', this)">सभी बजट</button>
+      <button class="price-chip" onclick="filterPrice('0-100', this)">₹0 - ₹100</button>
+      <button class="price-chip" onclick="filterPrice('100-300', this)">₹100 - ₹300</button>
+      <button class="price-chip" onclick="filterPrice('300+', this)">₹300+</button>
+    </div>
     <div class="grid" id="product-list"></div>
   </div>
 </div>
@@ -254,6 +267,7 @@
       <div class="price" id="modal-price"></div>
       <div class="available-box" id="modal-available">✅ दुकान पर उपलब्ध है — आकर खरीदें</div>
       <a class="wa-btn" id="modal-wa" href="#" target="_blank">💬 WhatsApp पर पूछें</a>
+      <a class="share-btn" id="modal-share" href="#" target="_blank">📤 WhatsApp पर Share करें</a>
       <a class="call-btn" id="modal-call" href="tel:9572209088">📞 अभी कॉल करें (9572209088)</a>
     </div>
   </div>
@@ -269,6 +283,8 @@ let modalImages = [];
 let currentSlide = 0;
 let currentCategory = null;
 let currentSubcategory = 'all';
+let currentPriceRange = 'all';
+let currentSearchTerm = '';
 
 const catIcons = {
   'Cosmetics': '💄', 'Bangles': '💍', 'Shringar': '👑', 'Stationery': '📚',
@@ -286,8 +302,10 @@ const translations = {
     newTitle: "🆕 नया माल (New Arrivals)", backText: "वापस कैटेगरी पर",
     allChip: "सभी", available: "✅ दुकान पर उपलब्ध है — आकर खरीदें",
     waBtn: "💬 WhatsApp पर पूछें", callBtn: "📞 अभी कॉल करें (9572209088)",
+    shareBtn: "📤 WhatsApp पर Share करें",
     emptyNew: "अभी कोई नया माल नहीं है", emptySearch: "कोई प्रोडक्ट नहीं मिला",
-    langBtn: "English", productsIn: "के प्रोडक्ट्स", searchResults: "खोज परिणाम"
+    langBtn: "English", productsIn: "के प्रोडक्ट्स", searchResults: "खोज परिणाम",
+    allBudget: "सभी बजट"
   },
   en: {
     offer: "💖 One stop for all your needs — Aanvi Fashion Shringar & General Store 💖",
@@ -298,8 +316,10 @@ const translations = {
     newTitle: "🆕 New Arrivals", backText: "Back to Categories",
     allChip: "All", available: "✅ Available in Shop — Visit to buy",
     waBtn: "💬 Ask on WhatsApp", callBtn: "📞 Call Now (9572209088)",
+    shareBtn: "📤 Share on WhatsApp",
     emptyNew: "No new arrivals right now", emptySearch: "No products found",
-    langBtn: "हिंदी", productsIn: "Products", searchResults: "Search Results"
+    langBtn: "हिंदी", productsIn: "Products", searchResults: "Search Results",
+    allBudget: "All Budget"
   }
 };
 
@@ -312,6 +332,7 @@ function toggleLang() {
     renderCategoryGrid(); renderDrawerCats(); renderNewArrivals();
   }
   if (currentCategory) openCategory(currentCategory, currentSubcategory);
+  else if (currentSearchTerm) handleSearch();
 }
 
 function updateStaticText() {
@@ -329,13 +350,54 @@ function updateStaticText() {
   document.getElementById('modal-available').textContent = t('available');
   document.getElementById('modal-wa').innerHTML = t('waBtn');
   document.getElementById('modal-call').innerHTML = t('callBtn');
+  document.getElementById('modal-share').innerHTML = t('shareBtn');
 }
 
-function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
-function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+/* ---------- Browser Back Button Handling ---------- */
+function pushHistoryState(state) {
+  history.pushState(state, '', '');
+}
 
+window.addEventListener('popstate', function() {
+  // 1. If Modal is open -> close it
+  if (document.getElementById('modal').classList.contains('open')) {
+    closeModal(true);
+    return;
+  }
+  // 2. If Drawer is open -> close it
+  if (document.getElementById('drawer').classList.contains('open')) {
+    closeDrawer();
+    return;
+  }
+  // 3. If in Products view -> go Home
+  if (!document.getElementById('products-view').classList.contains('hidden')) {
+    goHome(true);
+    return;
+  }
+  // 4. If on Home -> ask quit confirmation
+  const confirmed = confirm(currentLang === 'hi' ? 'क्या आप वेबसाइट से बाहर निकलना चाहते हैं?' : 'Do you want to quit the website?');
+  if (!confirmed) {
+    pushHistoryState({ page: 'home' });
+  } else {
+    history.back(); // or window.close() not allowed usually
+  }
+});
+
+/* ---------- Drawer ---------- */
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  pushHistoryState({ page: 'drawer' });
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+/* ---------- Init ---------- */
 async function init() {
   updateStaticText();
+  pushHistoryState({ page: 'home' });
   try {
     const res = await fetch(API_URL);
     allProducts = await res.json();
@@ -351,6 +413,7 @@ async function init() {
   }
 }
 
+/* ---------- Home / Categories ---------- */
 function renderCategoryGrid() {
   const cats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
   const grid = document.getElementById('category-grid');
@@ -372,15 +435,20 @@ function renderDrawerCats() {
     cats.map(c => `<li onclick="openCategory('${c}'); closeDrawer();"><span>${catIcons[c] || '🛍️'} ${c}</span><span>➔</span></li>`).join('');
 }
 
-function openCategory(cat, sub = 'all') {
+/* ---------- Open Category ---------- */
+function openCategory(cat, sub = 'all', fromPopState = false) {
   currentCategory = cat;
   currentSubcategory = sub;
+  currentPriceRange = 'all';
+  currentSearchTerm = '';
+
   document.getElementById('home-view').classList.add('hidden');
   document.getElementById('products-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'none';
   document.getElementById('view-title').textContent = `${cat} ${t('productsIn')}`;
   document.getElementById('search').value = '';
 
+  // Build subcategory chips
   const subs = [...new Set(allProducts.filter(p => p.category === cat).map(p => p.subcategory).filter(Boolean))];
   const chipsContainer = document.getElementById('sub-chips');
   if (subs.length > 0) {
@@ -390,8 +458,16 @@ function openCategory(cat, sub = 'all') {
     chipsContainer.innerHTML = '';
   }
 
+  resetPriceChips();
   filterSub(sub, true);
+
+  if (!fromPopState) pushHistoryState({ page: 'products', cat });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetPriceChips() {
+  const chips = document.querySelectorAll('.price-chip');
+  chips.forEach((c, idx) => c.classList.toggle('active', idx === 0));
 }
 
 function filterSub(sub, skipScroll = false) {
@@ -399,32 +475,64 @@ function filterSub(sub, skipScroll = false) {
   document.querySelectorAll('.sub-chip').forEach(c => {
     c.classList.toggle('active', c.textContent === (sub === 'all' ? t('allChip') : sub));
   });
-  let list = allProducts.filter(p => p.category === currentCategory);
-  if (sub !== 'all') list = list.filter(p => p.subcategory === sub);
-  renderProductList(list);
+  applyFilters();
   if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function goHome() {
+function filterPrice(range, btn) {
+  currentPriceRange = range;
+  document.querySelectorAll('.price-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function applyFilters() {
+  let list = allProducts;
+  if (currentCategory) list = list.filter(p => p.category === currentCategory);
+  if (currentSubcategory !== 'all') list = list.filter(p => p.subcategory === currentSubcategory);
+  
+  if (currentPriceRange !== 'all') {
+    const p = Number(p.price);
+    if (currentPriceRange === '0-100') list = list.filter(p => Number(p.price) <= 100);
+    else if (currentPriceRange === '100-300') list = list.filter(p => Number(p.price) > 100 && Number(p.price) <= 300);
+    else if (currentPriceRange === '300+') list = list.filter(p => Number(p.price) > 300);
+  }
+  renderProductList(list);
+}
+
+/* ---------- Go Home ---------- */
+function goHome(fromPopState = false) {
   currentCategory = null;
+  currentSubcategory = 'all';
+  currentPriceRange = 'all';
+  currentSearchTerm = '';
   document.getElementById('products-view').classList.add('hidden');
   document.getElementById('home-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'flex';
   document.getElementById('search').value = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!fromPopState) {
+    history.pushState({ page: 'home' }, '', '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
+/* ---------- Search ---------- */
 function handleSearch() {
   const term = document.getElementById('search').value.trim().toLowerCase();
+  currentSearchTerm = term;
   if (!term) { goHome(); return; }
   currentCategory = null;
+  currentSubcategory = 'all';
+  currentPriceRange = 'all';
   document.getElementById('home-view').classList.add('hidden');
   document.getElementById('products-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'none';
   document.getElementById('view-title').textContent = `${t('searchResults')}: "${term}"`;
   document.getElementById('sub-chips').innerHTML = '';
+  resetPriceChips();
   
-  const list = allProducts.filter(p =>
+  let list = allProducts.filter(p =>
     String(p.name).toLowerCase().includes(term) ||
     String(p.category).toLowerCase().includes(term) ||
     String(p.subcategory).toLowerCase().includes(term) ||
@@ -467,6 +575,7 @@ function cardHTML(p, uniqueKey) {
     </div>`;
 }
 
+/* ---------- Modal ---------- */
 function openModalByKey(key) {
   const p = window.__products[key]; if (!p) return;
   modalImages = (p.images && p.images.length) ? p.images : ['']; currentSlide = 0; updateSlider();
@@ -475,10 +584,21 @@ function openModalByKey(key) {
   document.getElementById('modal-desc').textContent = p.desc || '';
   document.getElementById('modal-price').textContent = `₹${p.price}`;
   document.getElementById('modal-available').textContent = t('available');
-  const waMsg = currentLang === 'hi' ? `नमस्ते, मुझे ${p.name} (₹${p.price}) के बारे में जानकारी चाहिए।` : `Hello, I want to know about ${p.name} (₹${p.price}).`;
+
+  const waMsg = currentLang === 'hi'
+    ? `नमस्ते, मुझे ${p.name} (₹${p.price}) के बारे में जानकारी चाहिए।`
+    : `Hello, I want to know about ${p.name} (₹${p.price}).`;
   document.getElementById('modal-wa').href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
   document.getElementById('modal-wa').innerHTML = t('waBtn');
+
+  const shareMsg = currentLang === 'hi'
+    ? `देखो, *${p.name}* (₹${p.price}) आण्वी फैशन श्रृंगार और जनरल स्टोर पर मिल रहा है! दुकान: 22 माइल चौक, तेजपुरवा, पातेपुर, वैशाली। संपर्क: 9572209088\nवेबसाइट: ${location.href}`
+    : `Check out *${p.name}* (₹${p.price}) at Aanvi Fashion Shringar & General Store! Contact: 9572209088\nWebsite: ${location.href}`;
+  document.getElementById('modal-share').href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
+  document.getElementById('modal-share').innerHTML = t('shareBtn');
+
   document.getElementById('modal').classList.add('open');
+  pushHistoryState({ page: 'modal' });
 }
 
 function updateSlider() {
@@ -493,7 +613,10 @@ function updateSlider() {
 
 function changeSlide(dir) { if (modalImages.length <= 1) return; currentSlide = (currentSlide + dir + modalImages.length) % modalImages.length; updateSlider(); }
 function goToSlide(i) { currentSlide = i; updateSlider(); }
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModal(fromPopState = false) { 
+  document.getElementById('modal').classList.remove('open');
+  if (!fromPopState) history.back();
+}
 
 document.getElementById('search').addEventListener('input', handleSearch);
 init();
