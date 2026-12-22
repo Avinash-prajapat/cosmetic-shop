@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | आण्वी फैशन श्रृंगार</title>
+<title>Admin Dashboard | आण्वी फैशन श्रृंगार और जनरल स्टोर</title>
 <link rel="icon" type="image/png" href="shop_logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Hind', sans-serif; }
   body { background: var(--bg); color: var(--text); overflow-x: hidden; }
 
-  /* Login Screen */
+  /* Login */
   #login-screen { max-width: 360px; margin: 70px auto; background: var(--card); padding: 28px 22px; border-radius: 16px; box-shadow: 0 8px 24px rgba(142,0,56,0.15); border-top: 4px solid var(--primary); text-align: center; width: 90%; }
   .login-logo { width: 72px; height: 72px; object-fit: contain; border-radius: 50%; background: #fff; padding: 4px; border: 2px solid var(--primary); margin: 0 auto 10px; display: block; }
   #login-screen h2 { color: var(--primary-dark); font-size: 20px; margin-bottom: 6px; }
@@ -44,10 +44,10 @@
   .drawer-footer { padding: 16px; border-top: 1px solid var(--border); }
   .drawer-footer button { width: 100%; background: var(--danger); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
 
-  /* Main Content */
+  /* Main */
   .main-content { padding: 16px; max-width: 1000px; margin: 0 auto; padding-bottom: 40px; }
 
-  /* Stats Grid */
+  /* Stats */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
   .stat-card { background: #fff; padding: 14px; border-radius: 12px; text-align: center; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
   .stat-value { font-size: 22px; font-weight: 700; color: var(--primary); }
@@ -63,7 +63,7 @@
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
   textarea { resize: vertical; }
 
-  /* Dual Photo Row */
+  /* Photo slots */
   .photo-slot { border: 1.5px dashed #e0a8b8; padding: 10px; border-radius: 10px; margin-bottom: 10px; background: #fff9fb; }
   .photo-slot-title { font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
   .photo-btns { display: flex; gap: 8px; }
@@ -77,21 +77,24 @@
   .btn-cancel { width: 100%; background: #757575; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 13px; margin-top: 8px; cursor: pointer; display: none; }
   #status { margin-top: 14px; text-align: center; font-size: 13px; font-weight: 600; min-height: 20px; }
 
-  /* Search / Filter Bar */
+  /* Filter Bar */
   .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-bar input, .filter-bar select { flex: 1; min-width: 120px; padding: 9px; font-size: 13px; }
+  .btn-export { background: #2e7d32; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn-remove-new { background: #ff9800; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
   /* Table */
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid #f0e0e6; text-align: left; vertical-align: middle; }
   th { background: #fdf2f6; color: var(--primary-dark); font-weight: 700; font-size: 11px; text-transform: uppercase; }
   td img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #e0c8d2; }
   .no-img { width: 45px; height: 45px; background: #fdf2f6; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); border-radius: 6px; border: 1px solid #e0c8d2; }
-  .action-btns { display: flex; gap: 6px; }
-  .btn-edit, .btn-delete { border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-edit, .btn-delete, .btn-tag { border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .btn-edit { background: #1976d2; color: #fff; }
   .btn-delete { background: var(--danger); color: #fff; }
+  .btn-tag { background: #6a1b9a; color: #fff; }
   .badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 700; display: inline-block; }
   .badge-yes { background: #ffebee; color: var(--danger); }
   .badge-no { background: #e8f5e9; color: var(--success); }
@@ -106,9 +109,26 @@
   .cam-btn { flex: 1; padding: 11px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; }
   .cam-capture { background: var(--primary); color: #fff; }
   .cam-cancel { background: #eee; color: #333; }
+
+  /* Print Area */
+  #print-area { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; text-align: center; }
+    .tag-box { border: 2px dashed #000; padding: 15px; width: 250px; margin: 10px auto; font-family: sans-serif; }
+  }
+  .tag-box { border: 2px dashed #333; padding: 12px; width: 250px; margin: 10px auto; text-align: center; font-family: sans-serif; background: #fff; color: #000; }
+  .tag-box img { width: 45px; height: 45px; object-fit: contain; }
+  .tag-box h4 { font-size: 15px; margin: 5px 0; }
+  .tag-box .t-price { font-size: 22px; font-weight: 700; margin: 6px 0; }
+  .tag-box .t-code { font-size: 11px; color: #444; }
 </style>
 </head>
 <body>
+
+<!-- Print Area -->
+<div id="print-area"></div>
 
 <!-- Login Screen -->
 <div id="login-screen">
@@ -213,6 +233,14 @@
         <select id="table-cat-filter" onchange="renderTable()">
           <option value="all">Sabhi Categories</option>
         </select>
+        <select id="table-sort" onchange="renderTable()">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A-Z</option>
+        </select>
+        <button class="btn-export" onclick="exportCSV()">💾 Export CSV</button>
+        <button class="btn-remove-new" onclick="removeAllNew()">📋 Remove All NEW</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -259,11 +287,27 @@ const subCatMap = {
 };
 
 let allProducts = [];
-let photoFiles = [null, null, null]; // Store selected File objects for 3 slots
+let photoFiles = [null, null, null];
 let currentCamSlot = 1;
 let camStream = null;
 
-/* Build Photo Slots UI */
+/* History / Back */
+function pushHistoryState(state) { history.pushState(state, '', ''); }
+window.addEventListener('popstate', function() {
+  if (document.getElementById('cam-modal').classList.contains('open')) { closeCamera(); pushHistoryState({ page: 'dashboard' }); return; }
+  if (document.getElementById('drawer').classList.contains('open')) { closeDrawer(); pushHistoryState({ page: 'dashboard' }); return; }
+  if (document.getElementById('section-list').style.display !== 'none') { showSection('form'); return; }
+  const nameVal = document.getElementById('name').value.trim();
+  const priceVal = document.getElementById('price').value.trim();
+  if (nameVal || priceVal) {
+    const ok = confirm('Kya aap bina save kiye wapas jana chahte hain?');
+    if (!ok) { pushHistoryState({ page: 'form' }); return; }
+  }
+  const quit = confirm('Kya aap Admin Dashboard se bahar jaana chahte hain?');
+  if (!quit) pushHistoryState({ page: 'dashboard' });
+  else logout();
+});
+
 function buildPhotoSlots() {
   const container = document.getElementById('photo-slots');
   container.innerHTML = [1, 2, 3].map(n => `
@@ -295,7 +339,6 @@ function renderPreviews() {
       img.src = URL.createObjectURL(file);
       grid.appendChild(img);
     } else {
-      // If editing and existing image exists
       const rowNum = document.getElementById('edit-row').value;
       if (rowNum) {
         const p = allProducts.find(x => String(x._row) === String(rowNum));
@@ -309,10 +352,10 @@ function renderPreviews() {
   });
 }
 
-/* Camera */
 async function openCamera(slot) {
   currentCamSlot = slot;
   document.getElementById('cam-modal').classList.add('open');
+  pushHistoryState({ page: 'camera' });
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     document.getElementById('cam-video').srcObject = camStream;
@@ -345,7 +388,6 @@ function closeCamera() {
   document.getElementById('cam-modal').classList.remove('open');
 }
 
-/* Subcategory logic */
 function updateSubcategories(selectedVal = null) {
   const mainCat = document.getElementById('category').value;
   const subSelect = document.getElementById('subcategory');
@@ -366,7 +408,6 @@ function toggleCustomSub() {
   else { custom.style.display = 'none'; custom.required = false; custom.value = ''; }
 }
 
-/* Login / Logout */
 function checkLogin() {
   const pass = document.getElementById('login-pass').value.trim();
   if (pass === ADMIN_KEY) {
@@ -383,6 +424,7 @@ function showDashboard() {
   buildPhotoSlots();
   updateSubcategories();
   loadProducts();
+  pushHistoryState({ page: 'dashboard' });
 }
 
 function logout() { sessionStorage.removeItem('admin_logged_in'); location.reload(); }
@@ -391,16 +433,23 @@ if (sessionStorage.getItem('admin_logged_in') === 'yes') {
   showDashboard();
 }
 
-function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
-function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  pushHistoryState({ page: 'drawer' });
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
 function showSection(sec) {
   document.getElementById('section-form').style.display = sec === 'form' ? 'block' : 'none';
   document.getElementById('section-list').style.display = sec === 'list' ? 'block' : 'none';
   document.getElementById('menu-add').classList.toggle('active', sec === 'form');
   document.getElementById('menu-list').classList.toggle('active', sec === 'list');
+  pushHistoryState({ page: sec });
 }
 
-/* Load & Render */
 async function loadProducts() {
   const tbody = document.getElementById('product-table-body');
   try {
@@ -431,10 +480,15 @@ function renderTable() {
   const tbody = document.getElementById('product-table-body');
   const term = document.getElementById('table-search').value.trim().toLowerCase();
   const catFilter = document.getElementById('table-cat-filter').value;
+  const sortBy = document.getElementById('table-sort').value;
 
   let list = allProducts;
   if (catFilter !== 'all') list = list.filter(p => p.category === catFilter);
   if (term) list = list.filter(p => String(p.name).toLowerCase().includes(term) || String(p.id).toLowerCase().includes(term));
+
+  if (sortBy === 'price-asc') list.sort((a,b) => Number(a.price) - Number(b.price));
+  else if (sortBy === 'price-desc') list.sort((a,b) => Number(b.price) - Number(a.price));
+  else if (sortBy === 'name-asc') list.sort((a,b) => String(a.name).localeCompare(String(b.name)));
 
   if (!list.length) {
     tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Koi product nahi mila.</td></tr>'; return;
@@ -451,11 +505,71 @@ function renderTable() {
       <td><div class="action-btns">
         <button class="btn-edit" onclick="editProduct('${p._row}')">Edit</button>
         <button class="btn-delete" onclick="deleteProduct('${p._row}')">Delete</button>
+        <button class="btn-tag" onclick="printTag('${p._row}')">🖨️ Tag</button>
       </div></td>
     </tr>`).join('');
 }
 
-/* Edit / Reset */
+/* Price Tag Print */
+function printTag(rowNum) {
+  const p = allProducts.find(x => String(x._row) === String(rowNum));
+  if (!p) return;
+  const area = document.getElementById('print-area');
+  area.innerHTML = `
+    <div class="tag-box">
+      <img src="shop_logo.png" alt="Logo">
+      <div style="font-size:11px;font-weight:700;color:#8e0038;">आण्वी फैशन श्रृंगार</div>
+      <h4>${p.name}</h4>
+      <div class="t-price">₹${p.price}</div>
+      <div class="t-code">Code: ${p.id || '-'}</div>
+    </div>
+  `;
+  window.print();
+}
+
+/* CSV Export */
+function exportCSV() {
+  if (!allProducts.length) { alert('Koi product nahi hai!'); return; }
+  const headers = ['name','category','subcategory','price','image1','image2','image3','is_new','desc','id','stock'];
+  const rows = allProducts.map(p => headers.map(h => {
+    const v = p[h] === undefined || p[h] === null ? '' : String(p[h]);
+    return '"' + v.replace(/"/g, '""') + '"';
+  }).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cosmetic-shop-backup-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* Remove All NEW */
+async function removeAllNew() {
+  const newItems = allProducts.filter(p => String(p.is_new).toLowerCase() === 'yes');
+  if (!newItems.length) { alert('Koi NEW product nahi hai!'); return; }
+  if (!confirm(`Kya aap ${newItems.length} products se NEW badge hatana chahte hain?`)) return;
+
+  let done = 0;
+  for (const p of newItems) {
+    try {
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update', _row: p._row, adminKey: ADMIN_KEY,
+          name: p.name, category: p.category, subcategory: p.subcategory,
+          price: p.price, desc: p.desc, is_new: 'no', stock: p.stock
+        })
+      });
+      done++;
+    } catch (e) {}
+  }
+  alert(`✅ ${done} products se NEW badge hata diya gaya!`);
+  loadProducts();
+}
+
 function editProduct(rowNum) {
   const p = allProducts.find(x => String(x._row) === String(rowNum));
   if (!p) return;
@@ -494,7 +608,6 @@ function resetForm() {
   document.getElementById('status').textContent = '';
 }
 
-/* Compress & Cloudinary */
 function compressImage(file, maxWidth = 1200, quality = 0.85) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
