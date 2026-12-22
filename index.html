@@ -56,7 +56,6 @@
   .search-input { width: 100%; padding: 10px 14px 10px 38px; border: none; border-radius: 8px; font-size: 14px; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
   .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #888; }
 
-  /* Drawer */
   .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 150; }
   .overlay.open { display: block; }
   .drawer { position: fixed; top: 0; left: -75%; width: 75%; max-width: 300px; height: 100vh; background: #fff; z-index: 200; box-shadow: 4px 0 20px rgba(0,0,0,0.3); transition: left 0.3s ease; display: flex; flex-direction: column; }
@@ -92,7 +91,6 @@
   .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .section-title { font-size: 15.5px; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
 
-  /* Sub-category & Price Filter Chips */
   .sub-chips-wrap { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
   .sub-chips-wrap::-webkit-scrollbar { display: none; }
   .sub-chip { padding: 7px 15px; border: 1.5px solid #e0a8b8; border-radius: 25px; background: #fff; color: var(--primary); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
@@ -353,57 +351,39 @@ function updateStaticText() {
   document.getElementById('modal-share').innerHTML = t('shareBtn');
 }
 
-/* ---------- Browser Back Button Handling ---------- */
-function pushHistoryState(state) {
-  history.pushState(state, '', '');
-}
+function pushHistoryState(state) { history.pushState(state, '', ''); }
 
 window.addEventListener('popstate', function() {
-  // 1. If Modal is open -> close it
-  if (document.getElementById('modal').classList.contains('open')) {
-    closeModal(true);
-    return;
-  }
-  // 2. If Drawer is open -> close it
-  if (document.getElementById('drawer').classList.contains('open')) {
-    closeDrawer();
-    return;
-  }
-  // 3. If in Products view -> go Home
-  if (!document.getElementById('products-view').classList.contains('hidden')) {
-    goHome(true);
-    return;
-  }
-  // 4. If on Home -> ask quit confirmation
+  if (document.getElementById('modal').classList.contains('open')) { closeModal(true); return; }
+  if (document.getElementById('drawer').classList.contains('open')) { closeDrawer(); return; }
+  if (!document.getElementById('products-view').classList.contains('hidden')) { goHome(true); return; }
   const confirmed = confirm(currentLang === 'hi' ? 'क्या आप वेबसाइट से बाहर निकलना चाहते हैं?' : 'Do you want to quit the website?');
-  if (!confirmed) {
-    pushHistoryState({ page: 'home' });
-  } else {
-    history.back(); // or window.close() not allowed usually
-  }
+  if (!confirmed) pushHistoryState({ page: 'home' });
 });
 
-/* ---------- Drawer ---------- */
-function openDrawer() {
-  document.getElementById('drawer').classList.add('open');
-  document.getElementById('overlay').classList.add('open');
-  pushHistoryState({ page: 'drawer' });
-}
-function closeDrawer() {
-  document.getElementById('drawer').classList.remove('open');
-  document.getElementById('overlay').classList.remove('open');
-}
+function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); pushHistoryState({ page: 'drawer' }); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
 
-/* ---------- Init ---------- */
 async function init() {
   updateStaticText();
   pushHistoryState({ page: 'home' });
   try {
     const res = await fetch(API_URL);
-    allProducts = await res.json();
-    allProducts.forEach(p => {
-      if (!Array.isArray(p.images) || p.images.length === 0) p.images = p.image ? [p.image] : [];
+    const rawData = await res.json();
+
+    allProducts = rawData.map(p => {
+      const price = Number(p.price) || 0;
+      const images = ['image1', 'image2', 'image3']
+        .map(k => p[k])
+        .filter(u => typeof u === 'string' && u.startsWith('http'));
+      return {
+        ...p,
+        price,
+        images,
+        image: images[0] || ''
+      };
     });
+
     document.getElementById('loading').style.display = 'none';
     document.getElementById('home-view').classList.remove('hidden');
     renderCategoryGrid(); renderDrawerCats(); renderNewArrivals();
@@ -413,7 +393,6 @@ async function init() {
   }
 }
 
-/* ---------- Home / Categories ---------- */
 function renderCategoryGrid() {
   const cats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
   const grid = document.getElementById('category-grid');
@@ -435,7 +414,6 @@ function renderDrawerCats() {
     cats.map(c => `<li onclick="openCategory('${c}'); closeDrawer();"><span>${catIcons[c] || '🛍️'} ${c}</span><span>➔</span></li>`).join('');
 }
 
-/* ---------- Open Category ---------- */
 function openCategory(cat, sub = 'all', fromPopState = false) {
   currentCategory = cat;
   currentSubcategory = sub;
@@ -448,7 +426,6 @@ function openCategory(cat, sub = 'all', fromPopState = false) {
   document.getElementById('view-title').textContent = `${cat} ${t('productsIn')}`;
   document.getElementById('search').value = '';
 
-  // Build subcategory chips
   const subs = [...new Set(allProducts.filter(p => p.category === cat).map(p => p.subcategory).filter(Boolean))];
   const chipsContainer = document.getElementById('sub-chips');
   if (subs.length > 0) {
@@ -460,7 +437,6 @@ function openCategory(cat, sub = 'all', fromPopState = false) {
 
   resetPriceChips();
   filterSub(sub, true);
-
   if (!fromPopState) pushHistoryState({ page: 'products', cat });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -493,7 +469,6 @@ function applyFilters() {
   if (currentSubcategory !== 'all') list = list.filter(p => p.subcategory === currentSubcategory);
   
   if (currentPriceRange !== 'all') {
-    const p = Number(p.price);
     if (currentPriceRange === '0-100') list = list.filter(p => Number(p.price) <= 100);
     else if (currentPriceRange === '100-300') list = list.filter(p => Number(p.price) > 100 && Number(p.price) <= 300);
     else if (currentPriceRange === '300+') list = list.filter(p => Number(p.price) > 300);
@@ -501,30 +476,20 @@ function applyFilters() {
   renderProductList(list);
 }
 
-/* ---------- Go Home ---------- */
 function goHome(fromPopState = false) {
-  currentCategory = null;
-  currentSubcategory = 'all';
-  currentPriceRange = 'all';
-  currentSearchTerm = '';
+  currentCategory = null; currentSubcategory = 'all'; currentPriceRange = 'all'; currentSearchTerm = '';
   document.getElementById('products-view').classList.add('hidden');
   document.getElementById('home-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'flex';
   document.getElementById('search').value = '';
-  if (!fromPopState) {
-    history.pushState({ page: 'home' }, '', '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  if (!fromPopState) { history.pushState({ page: 'home' }, '', ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 }
 
-/* ---------- Search ---------- */
 function handleSearch() {
   const term = document.getElementById('search').value.trim().toLowerCase();
   currentSearchTerm = term;
   if (!term) { goHome(); return; }
-  currentCategory = null;
-  currentSubcategory = 'all';
-  currentPriceRange = 'all';
+  currentCategory = null; currentSubcategory = 'all'; currentPriceRange = 'all';
   document.getElementById('home-view').classList.add('hidden');
   document.getElementById('products-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'none';
@@ -553,41 +518,48 @@ function renderProductList(list) {
 }
 
 function cardHTML(p, uniqueKey) {
-  const isNew = String(p.is_new).toLowerCase() === 'yes';
-  const imgs = p.images && p.images.length ? p.images : [''];
-  const firstImg = imgs[0];
+  const name = p.name || 'Product';
+  const category = p.category || '';
+  const subcategory = p.subcategory || '';
+  const price = Number(p.price) || 0;
+  const isNew = String(p.is_new || '').toLowerCase() === 'yes';
+
+  let imgs = [];
+  if (Array.isArray(p.images) && p.images.length > 0) imgs = p.images.filter(u => typeof u === 'string' && u.startsWith('http'));
+  if (imgs.length === 0) ['image1', 'image2', 'image3'].forEach(k => { if (p[k] && typeof p[k] === 'string' && p[k].startsWith('http')) imgs.push(p[k]); });
+  if (imgs.length === 0 && p.image && typeof p.image === 'string' && p.image.startsWith('http')) imgs.push(p.image);
+  
+  const firstImg = imgs[0] || 'https://via.placeholder.com/300x300?text=No+Image';
   const count = imgs.length;
+
   window.__products = window.__products || {};
-  window.__products[uniqueKey] = p;
+  window.__products[uniqueKey] = { ...p, _cleanImgs: imgs };
 
   return `
     <div class="card" onclick="openModalByKey('${uniqueKey}')">
       ${isNew ? `<span class="new-badge">${currentLang==='hi'?'नया':'NEW'}</span>` : ''}
       <div class="card-img-wrap">
-        <img src="${firstImg}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image'">
+        <img src="${firstImg}" alt="${name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image'">
         ${count > 1 ? `<span class="multi-badge">📷 ${count}</span>` : ''}
       </div>
       <div class="card-body">
-        <div class="card-cat">${p.subcategory || p.category || ''}</div>
-        <div class="card-name">${p.name}</div>
-        <div class="card-price">₹${p.price}</div>
+        <div class="card-cat">${subcategory || category}</div>
+        <div class="card-name">${name}</div>
+        <div class="card-price">₹${price}</div>
       </div>
     </div>`;
 }
 
-/* ---------- Modal ---------- */
 function openModalByKey(key) {
   const p = window.__products[key]; if (!p) return;
-  modalImages = (p.images && p.images.length) ? p.images : ['']; currentSlide = 0; updateSlider();
-  document.getElementById('modal-name').textContent = p.name;
+  modalImages = (p._cleanImgs && p._cleanImgs.length) ? p._cleanImgs : ['https://via.placeholder.com/400x300?text=No+Image']; currentSlide = 0; updateSlider();
+  document.getElementById('modal-name').textContent = p.name || 'Product';
   document.getElementById('modal-cat').textContent = `${p.category || ''} ${p.subcategory ? '• ' + p.subcategory : ''}`;
   document.getElementById('modal-desc').textContent = p.desc || '';
-  document.getElementById('modal-price').textContent = `₹${p.price}`;
+  document.getElementById('modal-price').textContent = `₹${Number(p.price) || 0}`;
   document.getElementById('modal-available').textContent = t('available');
 
-  const waMsg = currentLang === 'hi'
-    ? `नमस्ते, मुझे ${p.name} (₹${p.price}) के बारे में जानकारी चाहिए।`
-    : `Hello, I want to know about ${p.name} (₹${p.price}).`;
+  const waMsg = currentLang === 'hi' ? `नमस्ते, मुझे ${p.name} (₹${p.price}) के बारे में जानकारी चाहिए।` : `Hello, I want to know about ${p.name} (₹${p.price}).`;
   document.getElementById('modal-wa').href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
   document.getElementById('modal-wa').innerHTML = t('waBtn');
 
