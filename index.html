@@ -56,6 +56,7 @@
   .search-input { width: 100%; padding: 10px 14px 10px 38px; border: none; border-radius: 8px; font-size: 14px; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
   .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #888; }
 
+  /* Drawer */
   .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 150; }
   .overlay.open { display: block; }
   .drawer { position: fixed; top: 0; left: -75%; width: 75%; max-width: 300px; height: 100vh; background: #fff; z-index: 200; box-shadow: 4px 0 20px rgba(0,0,0,0.3); transition: left 0.3s ease; display: flex; flex-direction: column; }
@@ -153,6 +154,31 @@
   .loading { text-align: center; padding: 50px; color: var(--primary); font-weight: 600; }
   .floating-wa { position: fixed; bottom: 18px; right: 18px; background: #25d366; color: #fff; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 14px rgba(37,211,102,0.5); text-decoration: none; z-index: 120; }
   .hidden { display: none !important; }
+
+  /* Custom Modern Quit Modal */
+  .quit-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 300;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .quit-overlay.open { display: flex; }
+  .quit-modal {
+    background: #fff; border-radius: 18px; max-width: 340px; width: 100%;
+    padding: 24px 20px; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    border-top: 4px solid var(--gold);
+    animation: quitPop 0.25s ease;
+  }
+  @keyframes quitPop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .quit-icon { font-size: 42px; margin-bottom: 10px; display: inline-block; }
+  .quit-modal h3 { font-size: 18px; color: var(--primary-dark); margin-bottom: 8px; font-weight: 700; }
+  .quit-modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .quit-btns { display: flex; gap: 10px; }
+  .quit-btn-yes { flex: 1; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .quit-btn-no { flex: 1; background: #e8f5e9; color: var(--success); border: 1.5px solid #81c784; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -271,6 +297,19 @@
   </div>
 </div>
 
+<!-- Custom Quit Confirm Modal -->
+<div class="quit-overlay" id="quit-modal">
+  <div class="quit-modal">
+    <div class="quit-icon">🛍️</div>
+    <h3 id="quit-title">क्या आप बाहर जाना चाहते हैं?</h3>
+    <p id="quit-sub">आण्वी फैशन श्रृंगार और जनरल स्टोर देखने के लिए धन्यवाद!</p>
+    <div class="quit-btns">
+      <button class="quit-btn-yes" onclick="confirmQuit()">हाँ, बाहर जाएं</button>
+      <button class="quit-btn-no" onclick="cancelQuit()">नहीं, दुकान देखें</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxMzQjxxHvA__3VwwFqhotVvcQ2iRPylAqW7xiwc-Wv4D0K8ha_aQY0Qo0WP1FV-1YZ/exec';
 const SHOP_WHATSAPP = '919572209088';
@@ -351,19 +390,65 @@ function updateStaticText() {
   document.getElementById('modal-share').innerHTML = t('shareBtn');
 }
 
+/* ---------- History / Back Button Handling ---------- */
 function pushHistoryState(state) { history.pushState(state, '', ''); }
 
 window.addEventListener('popstate', function() {
-  if (document.getElementById('modal').classList.contains('open')) { closeModal(true); return; }
-  if (document.getElementById('drawer').classList.contains('open')) { closeDrawer(); return; }
-  if (!document.getElementById('products-view').classList.contains('hidden')) { goHome(true); return; }
-  const confirmed = confirm(currentLang === 'hi' ? 'क्या आप वेबसाइट से बाहर निकलना चाहते हैं?' : 'Do you want to quit the website?');
-  if (!confirmed) pushHistoryState({ page: 'home' });
+  // 1. Modal open -> close
+  if (document.getElementById('modal').classList.contains('open')) {
+    closeModal(true);
+    return;
+  }
+  // 2. Drawer open -> close
+  if (document.getElementById('drawer').classList.contains('open')) {
+    closeDrawer();
+    return;
+  }
+  // 3. Products view -> go Home
+  if (!document.getElementById('products-view').classList.contains('hidden')) {
+    goHome(true);
+    return;
+  }
+  // 4. Home -> show custom quit popup
+  showQuitModal();
+  pushHistoryState({ page: 'home' });
 });
 
-function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); pushHistoryState({ page: 'drawer' }); }
-function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function showQuitModal() {
+  const modal = document.getElementById('quit-modal');
+  document.getElementById('quit-title').textContent =
+    currentLang === 'hi' ? 'क्या आप बाहर जाना चाहते हैं?' : 'Do you want to quit?';
+  document.getElementById('quit-sub').textContent =
+    currentLang === 'hi'
+      ? 'आण्वी फैशन श्रृंगार और जनरल स्टोर देखने के लिए धन्यवाद!'
+      : 'Thank you for visiting Aanvi Fashion Shringar & General Store!';
+  modal.classList.add('open');
+}
 
+function confirmQuit() {
+  document.getElementById('quit-modal').classList.remove('open');
+  window.close();
+  setTimeout(() => {
+    document.body.innerHTML = '<div style="text-align:center; padding:60px 20px; font-family:sans-serif;"><h2 style="color:#8e0038;">धन्यवाद! 🙏</h2><p>आप वेबसाइट से बाहर आ गए हैं। आप टैब बंद कर सकते हैं।</p></div>';
+  }, 100);
+}
+
+function cancelQuit() {
+  document.getElementById('quit-modal').classList.remove('open');
+}
+
+/* ---------- Drawer ---------- */
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  pushHistoryState({ page: 'drawer' });
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+/* ---------- Init ---------- */
 async function init() {
   updateStaticText();
   pushHistoryState({ page: 'home' });
@@ -393,6 +478,7 @@ async function init() {
   }
 }
 
+/* ---------- Home / Categories ---------- */
 function renderCategoryGrid() {
   const cats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
   const grid = document.getElementById('category-grid');
@@ -414,6 +500,7 @@ function renderDrawerCats() {
     cats.map(c => `<li onclick="openCategory('${c}'); closeDrawer();"><span>${catIcons[c] || '🛍️'} ${c}</span><span>➔</span></li>`).join('');
 }
 
+/* ---------- Open Category ---------- */
 function openCategory(cat, sub = 'all', fromPopState = false) {
   currentCategory = cat;
   currentSubcategory = sub;
@@ -467,7 +554,6 @@ function applyFilters() {
   let list = allProducts;
   if (currentCategory) list = list.filter(p => p.category === currentCategory);
   if (currentSubcategory !== 'all') list = list.filter(p => p.subcategory === currentSubcategory);
-  
   if (currentPriceRange !== 'all') {
     if (currentPriceRange === '0-100') list = list.filter(p => Number(p.price) <= 100);
     else if (currentPriceRange === '100-300') list = list.filter(p => Number(p.price) > 100 && Number(p.price) <= 300);
@@ -482,9 +568,13 @@ function goHome(fromPopState = false) {
   document.getElementById('home-view').classList.remove('hidden');
   document.getElementById('hero-section').style.display = 'flex';
   document.getElementById('search').value = '';
-  if (!fromPopState) { history.pushState({ page: 'home' }, '', ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!fromPopState) {
+    history.pushState({ page: 'home' }, '', '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
+/* ---------- Search ---------- */
 function handleSearch() {
   const term = document.getElementById('search').value.trim().toLowerCase();
   currentSearchTerm = term;
@@ -496,7 +586,6 @@ function handleSearch() {
   document.getElementById('view-title').textContent = `${t('searchResults')}: "${term}"`;
   document.getElementById('sub-chips').innerHTML = '';
   resetPriceChips();
-  
   let list = allProducts.filter(p =>
     String(p.name).toLowerCase().includes(term) ||
     String(p.category).toLowerCase().includes(term) ||
